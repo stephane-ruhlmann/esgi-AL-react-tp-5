@@ -16,17 +16,22 @@ function Greeting(props: GreetingProps) {
   );
 }
 
+const storageKey = "persisted-tasks";
+
+function loadTasksFromLocalStorage() {
+  const tasksFromLocalStorage = localStorage.getItem(storageKey);
+  const tasksForLocalStorage: Task[] =
+    tasksFromLocalStorage === null ? [] : JSON.parse(tasksFromLocalStorage);
+  return tasksForLocalStorage;
+}
+
 function App() {
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const [tasks, setTasks] = useState<Task[]>(loadTasksFromLocalStorage());
 
   useEffect(() => {
-    const tasksFromLocalStorageString = localStorage.getItem("persisted-tasks");
-    const tasksFromLocalStorage =
-      tasksFromLocalStorageString === null
-        ? []
-        : JSON.parse(tasksFromLocalStorageString);
-    setTasks(tasksFromLocalStorage);
-  }, []);
+    const tasksStringified = JSON.stringify(tasks);
+    localStorage.setItem(storageKey, tasksStringified);
+  }, [tasks]);
 
   function handleTaskDelete(taskIdToDelete: string) {
     const tasksUpdated = tasks.filter((task) => task.id !== taskIdToDelete);
