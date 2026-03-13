@@ -1,8 +1,8 @@
 import "./App.css";
-import { useEffect, useState } from "react";
 import { type Task } from "./types/task";
 import { TaskList } from "./components/TaskList";
 import { TaskForm } from "./components/TaskForm";
+import { useFetch } from "./hooks/useFetch";
 
 type GreetingProps = {
   name: string;
@@ -16,58 +16,39 @@ function Greeting(props: GreetingProps) {
   );
 }
 
-const storageKey = "persisted-tasks";
-
-function loadTasksFromLocalStorage() {
-  const tasksFromLocalStorage = localStorage.getItem(storageKey);
-  const tasksForLocalStorage: Task[] =
-    tasksFromLocalStorage === null ? [] : JSON.parse(tasksFromLocalStorage);
-  return tasksForLocalStorage;
-}
-
 function App() {
-  const [tasks, setTasks] = useState<Task[]>(loadTasksFromLocalStorage());
+  const { data, loadingState } = useFetch<Task[]>({
+    url: "https://jsonplaceholder.typicode.com/todos?_limit=5",
+    initialValue: [],
+  });
 
-  useEffect(() => {
-    const tasksStringified = JSON.stringify(tasks);
-    localStorage.setItem(storageKey, tasksStringified);
-  }, [tasks]);
+  function handleTaskDelete(taskIdToDelete: string) {}
 
-  function handleTaskDelete(taskIdToDelete: string) {
-    const tasksUpdated = tasks.filter((task) => task.id !== taskIdToDelete);
-    setTasks(tasksUpdated);
+  function handleTaskToggle(taskIdToToggle: string) {}
+
+  function handleClear() {}
+
+  function handleCreateTask(taskTitle: string) {}
+
+  if (loadingState === "idle") {
+    return null;
   }
 
-  function handleTaskToggle(taskIdToToggle: string) {
-    const updatedTasks = tasks.map((task) =>
-      task.id === taskIdToToggle
-        ? { ...task, completed: !task.completed }
-        : task,
-    );
-    setTasks(updatedTasks);
+  if (loadingState === "loading") {
+    return "Loading...";
   }
 
-  function handleClear() {
-    setTasks([]);
-  }
-
-  function handleCreateTask(taskTitle: string) {
-    const newTask: Task = {
-      id: Date.now().toString(),
-      title: taskTitle,
-      completed: false,
-    };
-
-    setTasks([...tasks, newTask]);
+  if (loadingState === "error") {
+    return "❌ Erreur lors du chargement des tâches, veuillez réessayer";
   }
 
   return (
     <div>
       <Greeting name="George" />
-      <p>Vous avez {tasks.length} tâches !</p>
+      <p>Vous avez {data.length} tâches !</p>
       <TaskForm onTaskCreated={handleCreateTask} />
       <TaskList
-        tasks={tasks}
+        tasks={data}
         onTaskDelete={handleTaskDelete}
         onTaskToggle={handleTaskToggle}
       />
