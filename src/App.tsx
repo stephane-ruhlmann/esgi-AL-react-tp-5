@@ -1,5 +1,5 @@
 import "./App.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { type Task } from "./types/task";
 import { TaskList } from "./components/TaskList";
 import { TaskForm } from "./components/TaskForm";
@@ -16,26 +16,17 @@ function Greeting(props: GreetingProps) {
   );
 }
 
-const initialTasks: Task[] = [
-  {
-    id: "task-1",
-    title: "Faire le TP React",
-    completed: true,
-  },
-  {
-    id: "task-2",
-    title: "Faire le projet final React",
-    completed: false,
-  },
-  {
-    id: "task-3",
-    title: "Finir son année",
-    completed: false,
-  },
-];
-
 function App() {
-  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [tasks, setTasks] = useState<Task[]>([]);
+
+  useEffect(() => {
+    const tasksFromLocalStorageString = localStorage.getItem("persisted-tasks");
+    const tasksFromLocalStorage =
+      tasksFromLocalStorageString === null
+        ? []
+        : JSON.parse(tasksFromLocalStorageString);
+    setTasks(tasksFromLocalStorage);
+  }, []);
 
   function handleTaskDelete(taskIdToDelete: string) {
     const tasksUpdated = tasks.filter((task) => task.id !== taskIdToDelete);
@@ -46,7 +37,7 @@ function App() {
     const updatedTasks = tasks.map((task) =>
       task.id === taskIdToToggle
         ? { ...task, completed: !task.completed }
-        : task
+        : task,
     );
     setTasks(updatedTasks);
   }
