@@ -2,6 +2,7 @@ import "./App.css";
 import { type Task } from "./types/task";
 import { TaskList } from "./components/TaskList";
 import { TaskForm } from "./components/TaskForm";
+import { UserList } from "./components/UserList";
 import { useFetch } from "./hooks/useFetch";
 
 type GreetingProps = {
@@ -53,6 +54,7 @@ function App() {
         onTaskToggle={handleTaskToggle}
       />
       <button onClick={handleClear}>Tout supprimer</button>
+      <UserList />
     </div>
   );
 }
